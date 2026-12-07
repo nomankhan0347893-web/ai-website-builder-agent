@@ -26,7 +26,7 @@ function App() {
   const [settings, setSettings] = useState({
     GOOGLE_API_KEY: '',
     NETLIFY_AUTH_TOKEN: '',
-    MISTRAL_API_KEY: '',
+    GROQ_API_KEY: '',
     VERCEL_TOKEN: ''
   });
   const [savingSettings, setSavingSettings] = useState(false);
@@ -689,12 +689,12 @@ function App() {
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-300 mb-1">Mistral API Key (MISTRAL_API_KEY)</label>
+                  <label className="block font-semibold text-slate-300 mb-1">Groq API Key (GROQ_API_KEY)</label>
                   <input 
                     type="password"
-                    value={settings.MISTRAL_API_KEY || ''}
-                    onChange={(e) => setSettings({...settings, MISTRAL_API_KEY: e.target.value})}
-                    placeholder="Optional Mistral key..."
+                    value={settings.GROQ_API_KEY || ''}
+                    onChange={(e) => setSettings({...settings, GROQ_API_KEY: e.target.value})}
+                    placeholder="gsk_... (auto-fallback when Gemini hits limit)"
                     className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-blue-500 font-mono text-xs"
                   />
                 </div>

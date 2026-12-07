@@ -69,14 +69,14 @@ async def get_settings():
     return {
         "GOOGLE_API_KEY": os.environ.get("GOOGLE_API_KEY", env_vars.get("GOOGLE_API_KEY", "")),
         "NETLIFY_AUTH_TOKEN": os.environ.get("NETLIFY_AUTH_TOKEN", env_vars.get("NETLIFY_AUTH_TOKEN", "")),
-        "MISTRAL_API_KEY": os.environ.get("MISTRAL_API_KEY", env_vars.get("MISTRAL_API_KEY", "")),
+        "GROQ_API_KEY": os.environ.get("GROQ_API_KEY", env_vars.get("GROQ_API_KEY", "")),
         "VERCEL_TOKEN": os.environ.get("VERCEL_TOKEN", env_vars.get("VERCEL_TOKEN", ""))
     }
 
 class SettingsUpdateRequest(BaseModel):
     GOOGLE_API_KEY: Optional[str] = None
     NETLIFY_AUTH_TOKEN: Optional[str] = None
-    MISTRAL_API_KEY: Optional[str] = None
+    GROQ_API_KEY: Optional[str] = None
     VERCEL_TOKEN: Optional[str] = None
 
 @app.post("/api/settings")
@@ -91,8 +91,8 @@ async def update_settings(request: SettingsUpdateRequest):
         updates["GOOGLE_API_KEY"] = request.GOOGLE_API_KEY
     if request.NETLIFY_AUTH_TOKEN is not None:
         updates["NETLIFY_AUTH_TOKEN"] = request.NETLIFY_AUTH_TOKEN
-    if request.MISTRAL_API_KEY is not None:
-        updates["MISTRAL_API_KEY"] = request.MISTRAL_API_KEY
+    if request.GROQ_API_KEY is not None:
+        updates["GROQ_API_KEY"] = request.GROQ_API_KEY
     if request.VERCEL_TOKEN is not None:
         updates["VERCEL_TOKEN"] = request.VERCEL_TOKEN
 

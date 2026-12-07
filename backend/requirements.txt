@@ -1,6 +1,6 @@
 langgraph
 langchain-google-genai
-langchain-mistralai
+langchain-groq
 python-dotenv
 fastapi
 uvicorn
