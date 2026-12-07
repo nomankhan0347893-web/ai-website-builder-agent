@@ -34,7 +34,7 @@ function App() {
 
   // Fetch settings on load
   useEffect(() => {
-    fetch('http://localhost:8000/api/settings')
+    fetch('/api/settings')
       .then(res => res.json())
       .then(data => setSettings(data))
       .catch(err => console.error("Error fetching settings:", err));
@@ -46,7 +46,7 @@ function App() {
     
     const interval = setInterval(async () => {
       try {
-        const res = await fetch('http://localhost:8000/api/status');
+        const res = await fetch('/api/status');
         const data = await res.json();
         setIsPaused(data.is_paused);
         setStateData(data.state);
@@ -74,7 +74,7 @@ function App() {
     setStatus('starting');
     
     try {
-      await fetch('http://localhost:8000/api/start', {
+      await fetch('/api/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -91,7 +91,7 @@ function App() {
   };
 
   const handleApproval = async (approved) => {
-    await fetch('http://localhost:8000/api/approve', {
+    await fetch('/api/approve', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ approved })
@@ -109,7 +109,7 @@ function App() {
     setStatus('running');
     
     try {
-      await fetch('http://localhost:8000/api/feedback', {
+      await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ feedback: feedbackText })
@@ -125,7 +125,7 @@ function App() {
   const handleOpenDeploy = async (service = 'netlify') => {
     setDeployService(service);
     try {
-      const res = await fetch('http://localhost:8000/api/deploy/prepare', {
+      const res = await fetch('/api/deploy/prepare', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ service })
@@ -147,7 +147,7 @@ function App() {
     
     setIsDeploying(true);
     try {
-      const res = await fetch('http://localhost:8000/api/deploy/execute', {
+      const res = await fetch('/api/deploy/execute', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ service: deployService, approved: true })
@@ -172,7 +172,7 @@ function App() {
     e.preventDefault();
     setSavingSettings(true);
     try {
-      await fetch('http://localhost:8000/api/settings', {
+      await fetch('/api/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(settings)
@@ -442,7 +442,7 @@ function App() {
 
                 {/* Open In New Tab */}
                 <a 
-                  href="http://localhost:8000/api/preview" 
+                  href="/api/preview" 
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="px-3.5 py-1.5 bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 border border-slate-600 transition"
@@ -477,7 +477,7 @@ function App() {
               ) : (
                 <iframe 
                   key={previewKey}
-                  src="http://localhost:8000/api/preview" 
+                  src="/api/preview" 
                   title="Website Live Preview"
                   className="w-full h-full border-0 bg-slate-900"
                 />

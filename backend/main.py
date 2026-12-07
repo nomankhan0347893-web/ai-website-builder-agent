@@ -57,7 +57,7 @@ from langgraph.checkpoint.memory import MemorySaver
 memory = MemorySaver()
 
 # Compile the graph with a breakpoint before the commands are executed
-app = graph_builder.compile(
+agent_graph = graph_builder.compile(
     checkpointer=memory,
     interrupt_before=["run_commands"]
 )

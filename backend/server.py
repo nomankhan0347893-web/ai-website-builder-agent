@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List, Optional
 
-from main import app as agent_app
+from main import agent_graph as agent_app
 
 app = FastAPI()
 
@@ -99,7 +99,10 @@ async def update_settings(request: SettingsUpdateRequest):
     for key, val in updates.items():
         if val:
             os.environ[key] = val
-            dotenv.set_key(dotenv_path, key, val)
+            try:
+                dotenv.set_key(dotenv_path, key, val)
+            except OSError:
+                pass
 
     return {"status": "success", "message": "Settings updated successfully!"}
 
