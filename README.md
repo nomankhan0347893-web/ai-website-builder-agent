@@ -1,92 +1,59 @@
-# ⚡ Autonomous AI Website Builder Agent
+# AI Website Builder Agent
 
-An autonomous multi-agent software engineering system built with **LangGraph**, **FastAPI**, **React 18**, and **Tailwind CSS**. It takes high-level business ideas, architects full-stack web applications, generates production-ready React code, runs automated QA reviews, checkpoints progress in Git, and deploys directly to cloud hosting.
+Turn a website brief into a design and code preview. The dashboard supports an initial review before files are written, feedback on the generated design, and optional deployment.
 
----
+## Live Demo
 
-## 🌟 Key Features
+A public demo could not be verified. Use the local workflow.
 
-- **🤖 Autonomous Multi-Agent Team:**
-  - **Orchestrator Agent:** Devises multi-section blueprints and enforces quality standards.
-  - **Asset Agent:** Curates dynamic high-res photos and semantic Lucide icons.
-  - **Design Agent:** Synthesizes responsive React 18 code with Tailwind CSS styling.
-  - **Backend Agent:** Scaffolds Express.js REST API endpoints with CORS support.
-  - **QA Reviewer:** Validates syntax, layout contrast, and prevents cliché design tropes.
-  - **Execution Agent:** Safely executes commands with human permission gates and Git checkpointing.
-- **🖥️ Interactive Embedded Live Preview:** Instant in-browser Babel compilation with Desktop 💻 / Mobile 📱 view toggling.
-- **💬 Natural Language Refinement Loop:** Describe changes in plain English to dynamically update design and styles.
-- **🛡️ Human-in-the-Loop Safe Execution:** Transparent plain-English explanations before writing files or running commands.
-- **🌿 Automated Git Checkpoints:** Automatically commits each accepted stage with full version history.
-- **🚀 1-Click Cloud Deployment:** Directly deploys to Netlify via REST API or Netlify Drop with permanent HTTPS links.
-- **⚙️ In-App Environment Settings:** Update API keys (`GOOGLE_API_KEY`, `NETLIFY_AUTH_TOKEN`, etc.) directly from the dashboard.
+## Tech Stack
 
----
+- Interface: React, Vite, Tailwind CSS.
+- Backend: Python, FastAPI, LangGraph, LangChain, and Gemini or Groq.
+- Optional deployment: Netlify.
 
-## 🛠️ Tech Stack & Model Choices
+## Getting Started
 
-| Component | Technology / Model | Purpose |
-| :--- | :--- | :--- |
-| **Agent Orchestration** | LangGraph / StateGraph | Multi-agent state routing & human-in-the-loop checkpoints |
-| **Agent LLMs** | Google Gemini 2.5 Flash / Flash-Lite | Planning, coding, and fast visual extraction |
-| **Backend Server** | FastAPI, Uvicorn, Python 3.11+ | Graph API endpoints & Netlify cloud deployment engine |
-| **Frontend UI** | React 18, Vite, Tailwind CSS | Dashboard UI with live iframe preview & refinement chat |
-| **Live Compiler** | `@babel/standalone` | In-browser JSX transpilation without port collisions |
-| **Deployment** | Netlify REST API / Netlify Drop | Direct cloud publishing with custom headers |
+Use Python 3.11+ and a Node.js LTS version supported by Vite 8. In a backend terminal:
 
----
-
-## 🚀 Getting Started
-
-### 1. Clone the Repository
 ```bash
-git clone <your-repository-url>
-cd "AI Website Builder Agent"
+git clone https://github.com/nomankhan0347893-web/ai-website-builder-agent.git
+cd ai-website-builder-agent/backend
+python -m venv .venv
 ```
 
-### 2. Configure Backend Environment
-Navigate to `backend/` and copy `.env.example`:
+Activate the virtual environment (`source .venv/bin/activate` on Bash or `.venv\Scripts\Activate.ps1` on PowerShell). Copy [backend/.env.example](backend/.env.example) to `backend/.env` and set at least one model provider key before running:
+
 ```bash
-cd backend
-cp .env.example .env
-```
-Add your API keys:
-```env
-GOOGLE_API_KEY="your_gemini_api_key_here"
-NETLIFY_AUTH_TOKEN="your_netlify_token_here" # Optional for 1-click deploy
+python -m pip install -r requirements.txt
+python -m uvicorn server:app --host 127.0.0.1 --port 8000
 ```
 
-### 3. Setup Python Virtual Environment
-```bash
-python -m venv venv
-.\venv\Scripts\activate   # On Windows
-source venv/bin/activate  # On macOS/Linux
-pip install -r requirements.txt
-```
+From the repository root in a second terminal:
 
-### 4. Install Frontend Dependencies
-```bash
-cd ../frontend
-npm install
-```
-
-### 5. Run the Application
-In separate terminal windows:
-
-**Backend Server (Port 8000):**
-```bash
-cd backend
-.\venv\Scripts\python server.py
-```
-
-**Frontend Dashboard (Port 5173):**
 ```bash
 cd frontend
+npm install
 npm run dev
 ```
 
-Open **`http://localhost:5173`** in your browser!
+Open the local URL printed by Vite. Keep this service local and use a disposable development workspace with no production credentials. The initial build pauses for review, but the current feedback flow can apply and commit a refinement without a separate approval.
 
----
+## Environment Variables
 
-## 📄 License
-MIT License. Created with ❤️ by the AI Website Builder Agent team.
+Set these on the backend only.
+
+| Variable | Use |
+| --- | --- |
+| `GOOGLE_API_KEY` | Gemini provider. |
+| `GROQ_API_KEY` | Groq provider if configured instead of Gemini or as a fallback. |
+| `NETLIFY_AUTH_TOKEN` | Optional. Used only for authenticated Netlify deployment. |
+| `VERCEL_TOKEN` | Optional. Present in the settings schema; not needed to run locally. |
+
+## Screenshot
+
+No application screenshot is included in this repository.
+
+## License
+
+The project’s existing documentation declares MIT. Created by the AI Website Builder Agent team.
