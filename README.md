@@ -4,7 +4,7 @@ Turn a website brief into a design and code preview. The dashboard supports an i
 
 ## Live Demo
 
-A public demo could not be verified. Use the local workflow.
+[Open the demo listed on the portfolio](https://ai-website-builder-agent-v768.vercel.app).
 
 ## Tech Stack
 
