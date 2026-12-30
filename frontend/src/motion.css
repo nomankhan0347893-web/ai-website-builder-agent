@@ -1,0 +1,163 @@
+[data-tilt],
+[data-magnet] {
+  transition: transform 0.18s ease-out;
+}
+.expand {
+  width: 112px;
+  max-width: 100%;
+  transition: width 0.28s ease;
+}
+.expand:focus-within {
+  width: min(240px, 100%);
+}
+.skeleton {
+  background: linear-gradient(
+    100deg,
+    #9390ad24 25%,
+    #adb4db52 45%,
+    #9390ad24 65%
+  );
+  background-size: 220% 100%;
+  animation: shine 1.4s infinite;
+  border-radius: 14px;
+  min-height: 100px;
+}
+@keyframes shine {
+  to {
+    background-position: -220% 0;
+  }
+}
+.arrive {
+  animation: appear 0.35s ease-out;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+.pills {
+  position: relative;
+  display: inline-flex;
+  isolation: isolate;
+  border-radius: 24px;
+  background: #9291a721;
+  padding: 4px;
+}
+.pills button {
+  flex: 1;
+  white-space: nowrap;
+  color: inherit;
+  background: transparent;
+  border: none;
+}
+.pills:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / var(--count, 2));
+  transform: translateX(calc(100% * var(--at, 0)));
+  transition: transform 0.3s cubic-bezier(0.22, 0.75, 0.3, 1);
+  background: var(--paper, #fff);
+  border-radius: 24px;
+  box-shadow: 0 1px 5px #17203b1c;
+}
+.toggle:active,
+.toggle[aria-pressed="true"]:active {
+  transform: scale(1.15, 0.8);
+}
+.toggle {
+  transition: transform 0.23s;
+}
+details[open] > .popup {
+  animation: openMenu 0.22s ease-out;
+  transform-origin: top right;
+}
+@keyframes openMenu {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+[data-hold],
+.busy {
+  position: relative;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+}
+[data-hold]:after,
+.busy:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: currentColor;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+[data-hold].holding:after {
+  transform: scaleX(1);
+  transition: transform 0.95s linear;
+}
+.busy:after {
+  animation: travel 1.1s infinite;
+}
+@keyframes travel {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.heart[aria-pressed="true"] {
+  color: #e73e74;
+  animation: pop 0.42s;
+}
+.heart[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+@keyframes pop {
+  35% {
+    transform: scale(0.7, 1.3);
+  }
+  70% {
+    transform: scale(1.25, 0.85);
+  }
+}
+body[data-motion="Off"] *,
+body[data-motion="Off"] *:before,
+body[data-motion="Off"] *:after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.heart[aria-pressed="true"] svg,
+article button.heart[aria-pressed="true"] {
+  animation: liquid 0.46s ease-out;
+}
+@keyframes liquid {
+  from {
+    clip-path: polygon(0 100%, 50% 85%, 100% 100%, 100% 100%, 0 100%);
+  }
+  50% {
+    clip-path: polygon(0 30%, 50% 48%, 100% 24%, 100% 100%, 0 100%);
+  }
+  to {
+    clip-path: polygon(0 0, 50% 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
