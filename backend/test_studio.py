@@ -9,14 +9,29 @@ import server
 
 class StudioTests(unittest.TestCase):
     def setUp(self):
+        server._usage.clear()
         self.client = TestClient(server.app, base_url="https://studio.example")
         env = patch.dict(os.environ, {"VERCEL":"1","GOOGLE_API_KEY":"server-only"}, clear=True)
         env.start()
         self.addCleanup(env.stop)
         self.brief = {"action":"build","prompt":"Bakery","model":"Gemini"}
 
+    def test_server_default(self):
+        reply=httpx.Response(200,request=httpx.Request("POST","https://example.org"),json={"choices":[{"message":{"content":json.dumps({"headline":"Studio"})}}]})
+        with patch.object(httpx.AsyncClient,"post",new_callable=AsyncMock,return_value=reply) as send:
+            for key in ["","   "]:
+                r=self.client.post("/api/studio",json={**self.brief,"model":"Auto"},headers={"X-Gemini-Key":key})
+                self.assertIn("Studio",r.text)
+                self.assertNotIn("server-only",r.text)
+                self.assertEqual(send.call_args.kwargs["headers"]["Authorization"],"Bearer server-only")
+
+    def test_limit(self):
+        for _ in range(6): server.reserve("testclient")
+        self.assertEqual(self.client.post("/api/studio",json=self.brief).status_code,429)
+
     def test_auth(self):
-        self.assertEqual(self.client.post("/api/studio",json=self.brief).status_code,401)
+        os.environ.update(SUPABASE_URL="https://example.org",SUPABASE_ANON_KEY="public")
+        self.assertEqual(self.client.post("/api/studio",json=self.brief,headers={"Authorization":"Invalid"}).status_code,401)
 
     def test_empty(self):
         self.assertEqual(self.client.post("/api/studio",json={}).status_code,422)

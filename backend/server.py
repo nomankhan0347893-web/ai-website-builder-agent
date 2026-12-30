@@ -1,5 +1,6 @@
 """Stateless studio API. Model output is design data, never executable commands."""
 import asyncio
+import time
 import json
 import os
 from pathlib import Path
@@ -20,12 +21,32 @@ providers = {
 }
 
 
+# Per-worker burst protection for requests using the owner's quota.
+_usage = {}
+def reserve(identity):
+    now = time.monotonic()
+    if len(_usage) >= 4096:
+        for key in list(_usage):
+            if _usage[key][0] <= now:
+                del _usage[key]
+    expires, count = _usage.get(identity, (now + 60, 0))
+    if expires <= now:
+        expires, count = now + 60, 0
+    if count >= 6 or (identity not in _usage and len(_usage) >= 4096):
+        raise HTTPException(429, "Please wait a minute before generating again.")
+    _usage[identity] = (expires,count+1)
+
+
 async def authorize(request: Request, authorization: str):
     if not os.getenv("VERCEL") and not os.getenv("SUPABASE_URL") and request.client.host in {"127.0.0.1","::1","testclient"} and request.url.hostname in {"127.0.0.1","localhost","testserver"}:
         return
     url, key = os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_ANON_KEY")
-    if not url or not key or not authorization.startswith("Bearer "):
-        raise HTTPException(401, "Open Account to enter a personal Gemini key, or sign in if available.")
+    if not url and not key:
+        return
+    if not url or not key:
+        raise HTTPException(503, "Incomplete cloud configuration.")
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(401, "Open Account and sign in to use studio AI.")
     async with httpx.AsyncClient() as client:
         response = await client.get(url.rstrip("/") + "/auth/v1/user", headers={"apikey": key, "Authorization": authorization})
     if response.status_code != 200:
@@ -85,8 +106,13 @@ Use Editorial for dramatic imagery, Bento for modular offerings and Split for fo
 
 @app.post("/api/studio")
 async def studio(brief: Brief, request: Request, authorization: str = Header(""), x_gemini_key: str = Header("", max_length=500)):
+    x_gemini_key = x_gemini_key.strip()
     if not x_gemini_key:
-        await authorize(request, authorization)
+        if authorization:
+            await authorize(request, authorization)
+        if not any(os.getenv(env) for env, _, _ in providers.values()):
+            raise HTTPException(503, "Studio AI is not configured on this server yet.")
+        reserve(request.client.host if request.client else "guest")
     elif brief.model != "Gemini" or not x_gemini_key.isascii() or not x_gemini_key.isprintable():
         raise HTTPException(400, "Invalid personal provider settings.")
 
@@ -119,7 +145,7 @@ async def studio(brief: Brief, request: Request, authorization: str = Header("")
                         data["items"] = [item for item in data["items"] if isinstance(item,dict) and item.get("title")][:12]
                 yield json.dumps(result)+"\n"
         except (ValueError, TimeoutError):
-            yield json.dumps({"error":"AI unavailable. Check provider settings or try another model."})+"\n"
+            yield json.dumps({"error":"Personal Gemini request failed. Check your key or clear it to use studio AI." if x_gemini_key else "AI unavailable. Check provider settings or try another model."})+"\n"
     return StreamingResponse(stream(),media_type="application/x-ndjson")
 
 

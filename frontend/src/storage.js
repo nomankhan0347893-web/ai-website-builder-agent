@@ -1,5 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
-const { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: key } = import.meta.env;
+const url =
+  import.meta.env.VITE_SUPABASE_URL ||
+  "https://bchmgtfzofuoqlewedro.supabase.co";
+const key =
+  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  "sb_publishable_EMXrV9wE0T1iOwqI199frg_70_1Aecr";
 export const cloud = url && key ? createClient(url, key) : null;
 const db = new Promise((resolve, reject) => {
   const req = indexedDB.open("canvas-studio", 1);

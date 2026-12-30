@@ -1225,7 +1225,10 @@ export default function App() {
               />
               <button
                 onClick={async () => {
-                  const { error } = await cloud.auth.signInWithOtp({ email });
+                  const { error } = await cloud.auth.signInWithOtp({
+                    email,
+                    options: { emailRedirectTo: window.location.origin },
+                  });
                   setNotice(
                     error?.message || "Check your email for the sign-in link.",
                   );
