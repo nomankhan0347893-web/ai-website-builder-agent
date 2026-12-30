@@ -1,3 +1,4 @@
+import { illustrate, layouts } from "./direction";
 import css from "./site.css?raw";
 import effects from "./motion.css?raw";
 import motionSource from "./motion.js?raw";
@@ -119,8 +120,7 @@ export function merge(site, data) {
   ])
     if (typeof data[key] === "string") result[key] = data[key].slice(0, 2000);
   if (/^#[0-9a-f]{6}$/i.test(data.accent)) result.accent = data.accent;
-  if (["Bento", "Split", "Editorial"].includes(data.layout))
-    result.layout = data.layout;
+  if (layouts.includes(data.layout)) result.layout = data.layout;
   if (
     Array.isArray(data.sections) &&
     [...data.sections].sort().join() === "about,contact,hero,items"
@@ -131,7 +131,12 @@ export function merge(site, data) {
       title: String(i?.title || "Item"),
       price: String(i?.price ?? ""),
       description: String(i?.description || ""),
-      image: site.items[n]?.image || "",
+      topic: String(i?.topic || ""),
+      image:
+        site.items[n]?.image?.startsWith("data:") ||
+        site.items[n]?.title === i?.title
+          ? site.items[n]?.image || ""
+          : "",
       url: site.items[n]?.url || "",
     }));
   return result;
@@ -365,6 +370,7 @@ function interactions() {
 }
 
 export function renderSite(s, editing = false) {
+  s = illustrate(s);
   const e = escapeHtml,
     shop = ["Store", "Restaurant"].includes(s.kind);
   const ur = s.language === "Urdu",

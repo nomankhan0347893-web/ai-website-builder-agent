@@ -268,3 +268,132 @@ button.clearSaved[hidden] {
 header img.skeleton {
   min-height: 0;
 }
+
+body:not(.dark) {
+  --bg: color-mix(in srgb, var(--brand) 6%, white);
+  --ink: color-mix(in srgb, var(--brand) 30%, #101318);
+}
+body.dark {
+  --bg: color-mix(in srgb, var(--brand) 16%, #0e1116);
+  --paper: color-mix(in srgb, var(--brand) 18%, #20242a);
+}
+article {
+  min-width: 0;
+}
+article img {
+  display: block;
+  margin-bottom: 16px;
+}
+article .row h3 {
+  flex: 1;
+  min-width: 90px;
+  margin: 6px 0;
+}
+#items h2 {
+  border-inline-start: 5px solid var(--brand);
+  padding-inline-start: 14px;
+}
+.Panorama .hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  color: white;
+  border-radius: 24px;
+  padding: clamp(28px, 7vw, 96px);
+  min-height: clamp(360px, 48vw, 600px);
+  background: #13202c;
+}
+.Panorama .hero img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  z-index: -2;
+}
+.Panorama .hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, #081321ed, #08132177);
+  z-index: -1;
+}
+.Panorama .hero div {
+  max-width: 730px;
+}
+.Panorama .hero p {
+  opacity: 1;
+}
+.Panorama .primary {
+  background: white;
+  color: #111;
+  border-radius: 40px;
+}
+.Gallery .hero img {
+  order: -1;
+  border-radius: 0;
+  aspect-ratio: 1.1;
+}
+.Gallery .primary,
+.Gallery article,
+.Gallery article img {
+  border-radius: 0;
+}
+.Gallery article {
+  background: none;
+  padding: 0;
+}
+.Arch .hero img {
+  border-radius: 50% 50% 12px 12px;
+  aspect-ratio: 1.05;
+}
+.Arch .primary,
+.Arch article img {
+  border-radius: 40px;
+}
+.Arch header {
+  border-bottom: 1px solid #8885;
+}
+.Bento .hero img {
+  aspect-ratio: 1;
+}
+.Bento article {
+  border: 1px solid color-mix(in srgb, var(--brand) 24%, transparent);
+}
+@media (min-width: 620px) {
+  .Editorial .cards,
+  .Arch .cards {
+    grid-template-columns: 1fr;
+  }
+  .Editorial article,
+  .Arch article {
+    display: grid;
+    grid-template-columns: 32% 1fr;
+    column-gap: 24px;
+    align-items: center;
+  }
+  .Editorial article img,
+  .Arch article img {
+    grid-row: 1 / span 6;
+    height: 100%;
+    min-height: 160px;
+    margin: 0;
+    max-height: 260px;
+  }
+  .Editorial article > :not(img),
+  .Arch article > :not(img) {
+    grid-column: 2;
+  }
+}
+@media (max-width: 720px) {
+  .Gallery .hero img,
+  .Arch .hero img {
+    aspect-ratio: 1.8;
+  }
+  .Editorial .hero img {
+    aspect-ratio: 1.8;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 7vw, 48px);
+  }
+}

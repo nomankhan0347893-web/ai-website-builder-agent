@@ -1,3 +1,4 @@
+import { layouts, vary, nextDirection, illustrate } from "./direction";
 import { useState, useEffect, useRef, useMemo } from "react";
 import {
   Sparkles,
@@ -437,7 +438,12 @@ export default function App() {
       if (!project) {
         if (!result.headline)
           throw Error("Incomplete response. Retry or open the template.");
-        create(next, "AI generation");
+        const direction = nextDirection();
+        const design = vary(next, direction, draft, !!reference);
+        if (draft.accent !== seed(draft.kind).accent)
+          design.accent = draft.accent;
+        if (draft.layout !== "Split") design.layout = draft.layout;
+        create({ ...illustrate(design), illustrated: true }, "AI generation");
       } else {
         if (JSON.stringify(next) === JSON.stringify(site))
           throw Error("No changes returned. Try a more specific instruction.");
@@ -503,6 +509,22 @@ export default function App() {
       return (
         <>
           <b>Design variations</b>
+          {project && (
+            <button
+              onClick={() => {
+                const n = nextDirection();
+                const fresh = vary({ ...site, brief: "" }, n);
+                update({
+                  direction: n,
+                  accent: fresh.accent,
+                  layout: fresh.layout,
+                  heading: fresh.heading,
+                });
+              }}
+            >
+              Try another design
+            </button>
+          )}
           <div className="variants">
             {[
               ["Split", "Georgia", "#335d55"],
@@ -519,7 +541,7 @@ export default function App() {
               </button>
             ))}
           </div>
-          {field("layout", "Composition", "", ["Split", "Editorial", "Bento"])}
+          {field("layout", "Composition", "", layouts)}
           {field("style", "Style", "", [
             "Modern",
             "Minimal",

@@ -7,6 +7,24 @@ const vite = await createServer({
 try {
   const { seed, merge, contrast, renderSite, themes, safe } =
     await vite.ssrLoadModule("/src/site.js");
+  const { illustrate, vary } = await vite.ssrLoadModule("/src/direction.js");
+  const cafe = {
+    ...seed("Restaurant"),
+    brief: "A coffee shop",
+    items: ["Latte", "Pour Over", "Cake"].map((title) => ({ title })),
+  };
+  const versions = Array.from({ length: 6 }, (_, n) =>
+    illustrate(vary(cafe, n)),
+  );
+  assert.equal(new Set(versions.map((v) => v.layout)).size, 6);
+  assert.equal(new Set(versions.map((v) => v.accent)).size, 6);
+  for (const v of versions) {
+    assert.equal(new Set([v.hero, ...v.items.map((i) => i.image)]).size, 4);
+    assert.equal(
+      (renderSite(v).match(/<article data-tilt><img/g) || []).length,
+      3,
+    );
+  }
   assert.equal(safe("javascript:alert(1)"), "");
   assert.equal(contrast("#ffffff"), "#111");
   assert.equal(contrast("#000000"), "white");
