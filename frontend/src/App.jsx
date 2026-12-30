@@ -607,6 +607,12 @@ export default function App() {
           {field("map", "Map URL")}
           {field("social", "Social URL")}
           {field("github", "GitHub URL")}
+          {field("footerNote", "Footer introduction", "area")}
+          {field("linkedin", "LinkedIn URL")}
+          {field("instagram", "Instagram URL")}
+          {field("facebook", "Facebook URL")}
+          {field("privacy", "Privacy policy URL")}
+          {field("terms", "Terms of service URL")}
           {field("cv", "CV URL")}
           {field("payment", "Payment link")}
           {field("seo", "SEO title")}

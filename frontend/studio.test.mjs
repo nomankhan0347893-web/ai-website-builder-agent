@@ -68,7 +68,9 @@ try {
   }
   await frame.locator(".hero a.primary").click();
   await frame.locator("#contact").waitFor();
-  await frame.locator("footer a").click();
+  await frame.locator('footer a[href="#entry-1"]').click();
+  await frame.locator("#entry-1").waitFor();
+  await frame.locator("footer .baseline a").click();
   await frame.locator("#hero").waitFor();
   await separate.click();
   await click("Connect");

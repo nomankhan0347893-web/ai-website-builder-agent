@@ -21,10 +21,18 @@ try {
   for (const v of versions) {
     assert.equal(new Set([v.hero, ...v.items.map((i) => i.image)]).size, 4);
     assert.equal(
-      (renderSite(v).match(/<article data-tilt><img/g) || []).length,
+      (renderSite(v).match(/<article data-tilt[^>]*><img/g) || []).length,
       3,
     );
   }
+  const example = renderSite({
+    ...cafe,
+    instagram: "https://instagram.com/example",
+    terms: "javascript:alert(1)",
+  });
+  assert.ok(example.includes("https://instagram.com/example"));
+  assert.ok(!example.includes("javascript:alert"));
+  assert.ok(example.includes('href="#entry-2"'));
   assert.equal(safe("javascript:alert(1)"), "");
   assert.equal(contrast("#ffffff"), "#111");
   assert.equal(contrast("#000000"), "white");

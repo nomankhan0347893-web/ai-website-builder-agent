@@ -1,3 +1,5 @@
+import navCss from "./navigation.css?raw";
+import { navigation } from "./navigation";
 import { illustrate, layouts } from "./direction";
 import css from "./site.css?raw";
 import effects from "./motion.css?raw";
@@ -99,6 +101,12 @@ export function seed(kind) {
     cv: "",
     multi: false,
     github: "",
+    linkedin: "",
+    instagram: "",
+    facebook: "",
+    terms: "",
+    privacy: "",
+    footerNote: "",
     style: "Modern",
     model: "Auto",
     workflow: "Quick",
@@ -116,6 +124,7 @@ export function merge(site, data) {
     "cta",
     "seo",
     "description",
+    "footerNote",
     "itemsTitle",
   ])
     if (typeof data[key] === "string") result[key] = data[key].slice(0, 2000);
@@ -331,26 +340,57 @@ function interactions() {
     if (img.complete) done();
   });
   function navigate(hash = location.hash.slice(1)) {
-    const id = ["hero", "about", "contact", "items"].includes(hash)
-      ? hash
-      : "hero";
+    const entry = /^entry-[0-9]+$/.test(hash)
+      ? document.getElementById(hash)
+      : null;
+    const id = entry
+      ? "items"
+      : ["hero", "about", "contact", "items"].includes(hash)
+        ? hash
+        : "hero";
     find("details").open = false;
     if (data.multi === "true") {
       all("section").forEach((s) => (s.hidden = s.id !== id));
       window.scrollTo(0, 0);
     }
+    if (entry) {
+      search.value = "";
+      find(".pills button").click();
+      entry.scrollIntoView({ block: "center" });
+    }
+    all(".top nav a").forEach((a) => {
+      if (a.getAttribute("href") === "#" + id)
+        a.setAttribute("aria-current", "location");
+      else a.removeAttribute("aria-current");
+    });
   }
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("details")) find("details").open = false;
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && find("details").open) {
+      find("details").open = false;
+      find("summary").focus();
+    }
+  });
   // Fragment URLs in srcdoc resolve against the editor's URL.
   // Keep the preview inside its sandbox without replacing its document.
-  if (location.protocol === "about:") {
+  {
     all('a[href^="#"]').forEach((link) => {
       link.addEventListener("click", (event) => {
         event.preventDefault();
         const id = link.getAttribute("href").slice(1);
         const target = document.getElementById(id);
         if (!target) return;
+        if (location.protocol !== "about:" && location.hash !== "#" + id) {
+          try {
+            history.pushState(null, "", "#" + id);
+          } catch {
+            location.hash = id;
+          }
+        }
         navigate(id);
-        if (data.multi !== "true") {
+        if (data.multi !== "true" && !id.startsWith("entry-")) {
           if (id === "hero" && target === find("section"))
             window.scrollTo(0, 0);
           else target.scrollIntoView({ block: "start" });
@@ -416,7 +456,9 @@ export function renderSite(s, editing = false) {
     s.items
       .map(
         (item, i) =>
-          "<article data-tilt>" +
+          '<article data-tilt id="entry-' +
+          i +
+          '">' +
           img(item.image, item.title) +
           '<div class="row"><h3' +
           field("items." + i + ".title") +
@@ -493,6 +535,17 @@ export function renderSite(s, editing = false) {
     t("Send inquiry", "بھیجیں", "Bhejein") +
     '</button><output role="status"></output></form>';
   const contents = { hero, items, about: info, contact: form };
+  const { header, footer } = navigation(s, {
+    e,
+    t,
+    field,
+    img,
+    link,
+    wa,
+    menu,
+    about,
+    contact,
+  });
   const attrs = {
     id: s.id,
     theme: s.mode,
@@ -530,6 +583,7 @@ export function renderSite(s, editing = false) {
     e(s.seo || s.name) +
     '"><style>' +
     css +
+    navCss +
     effects +
     "</style></head><body " +
     Object.entries(attrs)
@@ -548,23 +602,8 @@ export function renderSite(s, editing = false) {
     e(s.heading) +
     ";--font:" +
     e(s.font) +
-    '"><header><strong' +
-    field("name") +
-    ">" +
-    img(s.logo, "") +
-    " " +
-    e(s.name) +
-    '</strong><nav><button class="toggle" aria-label="Theme">◐</button><details><summary>' +
-    menu +
-    ' ☰</summary><div class="popup"><a href="#hero">' +
-    e(s.name) +
-    '</a><a href="#items">' +
-    e(s.itemsTitle) +
-    '</a><a href="#about">' +
-    about +
-    '</a><a href="#contact">' +
-    contact +
-    "</a></div></details></nav></header>" +
+    '">' +
+    header +
     s.sections
       .map(
         (k) =>
@@ -577,9 +616,8 @@ export function renderSite(s, editing = false) {
           "</section>",
       )
       .join("") +
-    "<footer>© " +
-    e(s.name) +
-    '<a href="#hero">↑</a></footer><script>' +
+    footer +
+    "<script>" +
     motionSource.replace("export function", "function") +
     "\nmotion(document);(" +
     interactions.toString() +
